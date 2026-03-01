@@ -11,13 +11,10 @@ import java.util.stream.Collectors;
 
 @Service
 public class LibroService {
-
     private final LibroRepository libroRepository;
-
     public LibroService(LibroRepository libroRepository) {
         this.libroRepository = libroRepository;
     }
-
     // Convertir de Entidad a DTO (Manual)
     private LibroDTO convertirADTO(Libro libro) {
         LibroDTO dto = new LibroDTO();
@@ -29,7 +26,6 @@ public class LibroService {
         dto.setEditorial(libro.getEditorial());
         return dto;
     }
-
     // Convertir de DTO a Entidad (Manual)
     private Libro convertirAEntidad(LibroDTO dto) {
         Libro libro = new Libro();
@@ -41,10 +37,7 @@ public class LibroService {
         libro.setEditorial(dto.getEditorial());
         return libro;
     }
-
-    // --- MÉTODOS PÚBLICOS ---
-
-    // 1. Obtener solo los NO eliminados
+    // --- MÉTODOS PÚBLICOS ---    // 1. Obtener solo los NO eliminados
     public List<LibroDTO> obtenerTodos() {
         // Usamos el nuevo método del repositorio findByEliminadoFalse()
         return libroRepository.findByEliminadoFalse()
@@ -52,17 +45,14 @@ public class LibroService {
                 .map(this::convertirADTO)
                 .collect(Collectors.toList());
     }
-
     public Optional<LibroDTO> obtenerPorId(Long id) {
         return libroRepository.findById(id).map(this::convertirADTO);
     }
-
     public LibroDTO guardar(LibroDTO libroDTO) {
         Libro libro = convertirAEntidad(libroDTO);
         // Por defecto 'eliminado' ya es false en la clase Libro
         return convertirADTO(libroRepository.save(libro));
     }
-
     public Optional<LibroDTO> actualizar(Long id, LibroDTO libroDTO) {
         return libroRepository.findById(id).map(libroExistente -> {
             libroExistente.setTitulo(libroDTO.getTitulo());
@@ -73,7 +63,6 @@ public class LibroService {
             return convertirADTO(libroRepository.save(libroExistente));
         });
     }
-
     // 2. BORRADO LÓGICO (Soft Delete)
     public boolean eliminar(Long id) {
         return libroRepository.findById(id).map(libro -> {
